@@ -10,22 +10,24 @@ jobs:
     runs-on: macos-latest
 
     steps:
-      - name: Pobierz kod
+      - name: Pobierz kod z podmodułami
         uses: actions/checkout@v4
+        with:
+          submodules: recursive
 
-      - name: Znajdź projekt i zbuduj aplikację
+      - name: Zbuduj aplikację
         run: |
-          PROJECT=$(find . -maxdepth 2 -name "*.xcodeproj" | head -n 1)
-          SCHEME=$(xcodebuild -list -project "$PROJECT" | awk '/Schemes:/{getline; print; exit}' | xargs)
           xcodebuild clean build \
-            -project "$PROJECT" \
-            -scheme "$SCHEME" \
+            -project FlagFlipper.xcodeproj \
+            -scheme FlagFlipper \
             -configuration Release \
             -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
             -derivedDataPath build \
             CODE_SIGN_IDENTITY="" \
             CODE_SIGNING_REQUIRED=NO \
-            CODE_SIGNING_ALLOWED=NO
+            CODE_SIGNING_ALLOWED=NO \
+            AD_HOC_CODE_SIGNING_ALLOWED=YES
 
       - name: Spakuj do pliku IPA
         run: |
